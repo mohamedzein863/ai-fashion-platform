@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.database.database import engine
 from app.exceptions.handlers import register_exception_handlers
 from app.shared.response import APIResponse
+from app.modules.auth.router import router as auth_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,50 +31,7 @@ app = FastAPI(
 )
 
 register_exception_handlers(app)
+app.include_router(auth_router)
 
-@app.get("/")
-async def root():
-
-    return APIResponse.success(
-        message="AI Fashion Platform is running",
-        data={
-            "version": settings.APP_VERSION
-        }
-    )
-
-
-@app.get("/health")
-async def health():
-    return {
-        "status": "healthy"
-    }
-
-from app.exceptions.handlers import APIException
-
-
-@app.get("/error")
-async def test_error():
-    raise APIException(
-        status_code=400,
-        message="This is a custom exception."
-    )
-
-@app.get("/test-success")
-async def test_success():
-
-    return APIResponse.success(
-        message="Everything is working",
-        data={
-            "database": "Connected",
-            "logging": "Enabled"
-        }
-    )
-
-
-@app.get("/test-error")
-async def test_error():
-
-    return APIResponse.error(
-        message="This is a sample error",
-        status_code=400
-    )
+from app.api.router import api_router
+app.include_router(api_router)
